@@ -1,0 +1,19 @@
+[
+  {
+    "id": "auroraHmac",
+    "name": "Aurora: chave secreta do app",
+    "type": "crypto",
+    "data": {
+      "hmacSecret": "segredo-ficticio-do-app"
+    }
+  },
+  {
+    "id": "auroraToken",
+    "name": "Aurora: token do WhatsApp",
+    "type": "httpHeaderAuth",
+    "data": {
+      "name": "Authorization",
+      "value": "Bearer token-ficticio"
+    }
+  }
+]

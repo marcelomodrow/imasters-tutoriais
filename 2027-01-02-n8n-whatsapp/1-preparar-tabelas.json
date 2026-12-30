@@ -1,0 +1,23 @@
+{
+"id":"auroraPreparar",
+"name":"Aurora 1: preparar tabelas",
+"active":false,
+"settings":{"executionOrder":"v1"},
+"nodes":[
+{"id":"bcf03002-3dad-5b6d-9227-38a9591daefc","name":"Começar","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,0],"parameters":{}},
+{"id":"2271a7e1-9224-5395-90c1-4e8152ece923","name":"Criar conversas","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[220,0],"parameters":{"resource":"table","operation":"create","tableName":"aurora_conversas","columns":{"column":[{"name":"contato","type":"string"},{"name":"modo","type":"string"},{"name":"erros","type":"number"}]},"options":{"createIfNotExists":true}}},
+{"id":"898bbfbc-32ed-5b7e-95b2-18cb699b196b","name":"Criar recebidas","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[440,0],"parameters":{"resource":"table","operation":"create","tableName":"aurora_recebidas","columns":{"column":[{"name":"mensagem","type":"string"}]},"options":{"createIfNotExists":true}}},
+{"id":"c6a3d175-5094-5132-b169-bbb2f6944f69","name":"Criar fila","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[660,0],"parameters":{"resource":"table","operation":"create","tableName":"aurora_fila","columns":{"column":[{"name":"contato","type":"string"},{"name":"motivo","type":"string"},{"name":"mensagem","type":"string"}]},"options":{"createIfNotExists":true}}},
+{"id":"1f59d08c-0cc8-5647-be03-56581c331e60","name":"Criar pedidos","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[880,0],"parameters":{"resource":"table","operation":"create","tableName":"aurora_pedidos","columns":{"column":[{"name":"numero","type":"string"},{"name":"telefone","type":"string"},{"name":"situacao","type":"string"},{"name":"previsao","type":"string"}]},"options":{"createIfNotExists":true}}},
+{"id":"3ef7bd4e-5411-5bb6-abbe-b07fc17f2b7c","name":"Pedidos fictícios","type":"n8n-nodes-base.code","typeVersion":2,"position":[1100,0],"parameters":{"jsCode":"// telefone sem o nono dígito, no mesmo formato da chave usada no atendimento\nreturn [\n  { json: { numero: '1042', telefone: '555100000001', situacao: 'em transporte', previsao: '02/02/2027' } },\n  { json: { numero: '1043', telefone: '555100000002', situacao: 'em separação', previsao: '05/02/2027' } },\n];"}},
+{"id":"997d9486-1bc6-590c-b805-0eba4f82fa56","name":"Gravar pedidos","type":"n8n-nodes-base.dataTable","typeVersion":1.1,"position":[1320,0],"parameters":{"resource":"row","operation":"upsert","dataTableId":{"__rl":true,"mode":"name","value":"aurora_pedidos"},"matchType":"allConditions","filters":{"conditions":[{"keyName":"numero","condition":"eq","keyValue":"={{ $json.numero }}"}]},"columns":{"mappingMode":"defineBelow","value":{"numero":"={{ $json.numero }}","telefone":"={{ $json.telefone }}","situacao":"={{ $json.situacao }}","previsao":"={{ $json.previsao }}"},"matchingColumns":[],"schema":[{"id":"numero","displayName":"numero","display":true,"type":"string"},{"id":"telefone","displayName":"telefone","display":true,"type":"string"},{"id":"situacao","displayName":"situacao","display":true,"type":"string"},{"id":"previsao","displayName":"previsao","display":true,"type":"string"}]},"options":{}}}
+],
+"connections":{
+"Começar":{"main":[[{"node":"Criar conversas","type":"main","index":0}]]},
+"Criar conversas":{"main":[[{"node":"Criar recebidas","type":"main","index":0}]]},
+"Criar recebidas":{"main":[[{"node":"Criar fila","type":"main","index":0}]]},
+"Criar fila":{"main":[[{"node":"Criar pedidos","type":"main","index":0}]]},
+"Criar pedidos":{"main":[[{"node":"Pedidos fictícios","type":"main","index":0}]]},
+"Pedidos fictícios":{"main":[[{"node":"Gravar pedidos","type":"main","index":0}]]}
+}
+}
